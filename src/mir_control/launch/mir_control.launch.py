@@ -1,19 +1,20 @@
 import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
+from launch.substitutions import Command
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 
 def generate_launch_description():
     
-    # Path to URDF in mir_description
-    urdf_file_name = 'mir.urdf'
-    urdf = os.path.join(
+    # Path to Xacro in mir_description (processed dynamically)
+    urdf_xacro = os.path.join(
         get_package_share_directory('mir_description'),
         'urdf',
-        urdf_file_name)
-
-    with open(urdf, 'r') as infp:
-        robot_desc = infp.read()
+        'mir.urdf.xacro')
+    robot_desc = ParameterValue(
+        Command(['xacro ', urdf_xacro]), value_type=str
+    )
 
     # Path to RViz config in mir_description
     rviz_config_dir = os.path.join(
@@ -39,9 +40,7 @@ def generate_launch_description():
             executable='robot_state_publisher',
             name='robot_state_publisher',
             output='screen',
-            parameters=[{'use_sim_time': False, 'robot_description': robot_desc}],
-            arguments=[urdf]
-        ),
+            parameters=[{'use_sim_time': False, 'robot_description': robot_desc}]),
 
         # 3. RViz to visualize the movement
         Node(

@@ -1,3 +1,11 @@
+**/__pycache__/
+.agents/
+.specify/
+specs/
+AGENTS.md
 build/
-install/
 log/
+install/
+.pytest_cache/
+.opencode/
+Media/
