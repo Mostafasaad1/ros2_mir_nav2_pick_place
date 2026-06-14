@@ -454,7 +454,42 @@
     <kd value="1.0"/>
     <minDepth>0.01</minDepth>
   </gazebo>
-  <!-- Gazebo Harmonic: kinematics handled by custom mir_controller.py node.
-       No legacy Gazebo Classic control plugins needed. -->
-</robot>
+  <!-- Gazebo Harmonic: native DiffDrive plugin actuates wheels directly from
+       /cmd_vel and publishes /odom + TF without a separate ROS controller. -->
+  <gazebo>
+    <plugin filename="gz-sim-diff-drive-system"
+            name="gz::sim::systems::DiffDrive">
+      <!-- wheel joints as they appear in the URDF -->
+      <left_joint>left_wheel_joint</left_joint>
+      <right_joint>right_wheel_joint</right_joint>
+      <!-- physical parameters from the URDF -->
+      <wheel_separation>0.445208</wheel_separation>
+      <wheel_radius>0.0625</wheel_radius>
+      <!-- topics — bridged via ros_gz_bridge in spawn_maze.launch.py -->
+      <topic>cmd_vel</topic>
+      <odom_topic>odom</odom_topic>
+      <tf_topic>/tf</tf_topic>
+      <frame_id>odom</frame_id>
+      <child_frame_id>base_footprint</child_frame_id>
+      <odom_publish_frequency>50</odom_publish_frequency>
+    </plugin>
 
+    <!-- Gazebo Harmonic: Joint State Publisher to publish wheel/caster angles -->
+    <plugin filename="gz-sim-joint-state-publisher-system"
+            name="gz::sim::systems::JointStatePublisher">
+      <topic>joint_states</topic>
+      <!-- Drive wheels -->
+      <joint_name>left_wheel_joint</joint_name>
+      <joint_name>right_wheel_joint</joint_name>
+      <!-- Caster wheels -->
+      <joint_name>fl_caster_rotation_joint</joint_name>
+      <joint_name>fl_caster_wheel_joint</joint_name>
+      <joint_name>fr_caster_rotation_joint</joint_name>
+      <joint_name>fr_caster_wheel_joint</joint_name>
+      <joint_name>bl_caster_rotation_joint</joint_name>
+      <joint_name>bl_caster_wheel_joint</joint_name>
+      <joint_name>br_caster_rotation_joint</joint_name>
+      <joint_name>br_caster_wheel_joint</joint_name>
+    </plugin>
+  </gazebo>
+</robot>

@@ -12,6 +12,7 @@ from launch.substitutions import LaunchConfiguration, Command
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 
+
 def generate_launch_description():
     # ── Package directories ─────────────────────────────────────────────────
     mir_description_dir = get_package_share_directory('mir_description')
@@ -25,13 +26,13 @@ def generate_launch_description():
         default=os.path.join(mir_gazebo_dir, 'worlds', 'maze.world')
     )
 
-    # ── GZ_SIM_RESOURCE_PATH fix ────────────────────────────────────────────
-    # When the URDF is converted to SDF, Gazebo replaces "package://" with
-    # "model://".  Setting GZ_SIM_RESOURCE_PATH to the parent share directory
-    # of the installed workspace lets Gazebo resolve those model:// URIs.
+    # ── GZ_SIM_RESOURCE_PATH: lets Gazebo resolve model:// mesh URIs ────────
+    # When URDF→SDF conversion happens, "package://mir_description/..." becomes
+    # "model://mir_description/...".  Pointing GZ_SIM_RESOURCE_PATH to the
+    # parent of the installed share directory lets Gazebo find those files.
     gz_resource_path = SetEnvironmentVariable(
         name='GZ_SIM_RESOURCE_PATH',
-        value=os.path.join(mir_description_dir, '..') # install/mir_description/share
+        value=os.path.join(mir_description_dir, '..')  # install/.../share/
     )
 
     # ── 1. Process Xacro → robot_description ───────────────────────────────
@@ -64,8 +65,8 @@ def generate_launch_description():
     )
 
     # ── 4. Spawn robot from /robot_description ──────────────────────────────
-    # Spawn in the clear SW quadrant — robot at (0,0) would be inside
-    # wall_inner_3 (the vertical centre divider at x=0, y∈[-3,3]).
+    # Spawn in the clear SW quadrant of the maze.
+    # (0,0) sits inside wall_inner_3 — the vertical divider at x=0, y∈[-3,3])
     spawn_entity = Node(
         package='ros_gz_sim',
         executable='create',
@@ -80,7 +81,11 @@ def generate_launch_description():
         ],
     )
 
-    # ── 5. ros_gz_bridge: Gz ↔ ROS 2 ───────────────────────────────────────
+    # ── 5. ros_gz_bridge ───────────────────────────────────────────────────
+    # Direction notation:
+    #   [   Gz → ROS  (sensor data flowing into ROS)
+    #   ]   ROS → Gz  (commands flowing into Gazebo)
+    #   @   bidirectional
     bridge = Node(
         package='ros_gz_bridge',
         executable='parameter_bridge',
@@ -88,24 +93,17 @@ def generate_launch_description():
         output='screen',
         parameters=[{'use_sim_time': use_sim_time}],
         arguments=[
+            # Sensor data  Gz → ROS
             '/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan',
             '/imu@sensor_msgs/msg/Imu[gz.msgs.IMU',
             '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
+            # Odometry + TF + Joint States  Gz → ROS  (published by gz-sim-diff-drive-system & joint-state-publisher)
+            '/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry',
+            '/tf@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V',
+            '/joint_states@sensor_msgs/msg/JointState[gz.msgs.Model',
+            # Drive command  ROS → Gz  (consumed by gz-sim-diff-drive-system)
+            '/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist',
         ],
-    )
-
-    # ── 6. Custom differential-drive controller (delayed 3s) ────────────────
-    mir_controller = TimerAction(
-        period=3.0,
-        actions=[
-            Node(
-                package='mir_control',
-                executable='mir_controller',
-                name='mir_controller_node',
-                output='screen',
-                parameters=[{'use_sim_time': use_sim_time}],
-            )
-        ]
     )
 
     return LaunchDescription([
@@ -117,10 +115,16 @@ def generate_launch_description():
             default_value=os.path.join(mir_gazebo_dir, 'worlds', 'maze.world'),
             description='Full path to the Gazebo world file'),
 
-        gz_resource_path,       # must be first so Gazebo sees it
+        gz_resource_path,       # must come before gz_sim so env is set first
         gz_sim,
         robot_state_publisher,
         TimerAction(period=2.0, actions=[spawn_entity]),
         bridge,
-        mir_controller,
+        # NOTE: mir_controller is NOT launched here.
+        # In Gazebo Harmonic, gz-sim-diff-drive-system handles:
+        #   • wheel actuation  (from /cmd_vel via bridge)
+        #   • /odom publication (bridged to ROS)
+        #   • odom→base_footprint TF
+        # mir_controller is still used for real-hardware deployments via
+        # src/mir_control/launch/mir_control.launch.py
     ])

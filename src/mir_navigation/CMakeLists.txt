@@ -5,11 +5,10 @@ project(mir_navigation)
 find_package(ament_cmake REQUIRED)
 
 # Install directories
-install(
-  DIRECTORY
-  launch
+install(DIRECTORY
   config
-  maps
+  launch
+  rviz
   DESTINATION share/${PROJECT_NAME}
 )
 
