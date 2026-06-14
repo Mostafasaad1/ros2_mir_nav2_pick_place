@@ -64,10 +64,10 @@
           <scan>
             <horizontal>
               <!-- 270° FOV: -135° to +135° -->
-              <samples>1080</samples>
+              <samples>720</samples>
               <resolution>1</resolution>
-              <min_angle>-2.35619449</min_angle>
-              <max_angle>2.35619449</max_angle>
+              <min_angle>-1.5707963</min_angle>
+              <max_angle>1.5707963</max_angle>
             </horizontal>
             <vertical>
               <samples>1</samples>
