@@ -8,7 +8,7 @@ from launch.actions import (
     SetEnvironmentVariable,
 )
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import LaunchConfiguration, Command
+from launch.substitutions import LaunchConfiguration, Command, PythonExpression
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 
@@ -25,6 +25,7 @@ def generate_launch_description():
         'world',
         default=os.path.join(mir_gazebo_dir, 'worlds', 'maze.world')
     )
+    headless     = LaunchConfiguration('headless', default='true')
 
     # ── GZ_SIM_RESOURCE_PATH: lets Gazebo resolve model:// mesh URIs ────────
     # When URDF→SDF conversion happens, "package://mir_description/..." becomes
@@ -59,7 +60,10 @@ def generate_launch_description():
             os.path.join(ros_gz_sim_dir, 'launch', 'gz_sim.launch.py')
         ),
         launch_arguments={
-            'gz_args': ['-r -s ', world_file],
+            'gz_args': [
+                PythonExpression(["'-r -s ' if '", headless, "' == 'true' else '-r '"]),
+                world_file
+            ],
             'on_exit_shutdown': 'true',
         }.items()
     )
@@ -107,6 +111,9 @@ def generate_launch_description():
     )
 
     return LaunchDescription([
+        DeclareLaunchArgument(
+            'headless', default_value='true',
+            description='Run Gazebo in headless mode (server only)'),
         DeclareLaunchArgument(
             'use_sim_time', default_value='true',
             description='Use simulation clock'),
