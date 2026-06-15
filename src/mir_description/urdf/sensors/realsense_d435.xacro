@@ -72,7 +72,7 @@
         <pose>0 0 0 0 0 0</pose>
         <topic>${topic}</topic>
         <gz_frame_id>${prefix}_link</gz_frame_id>
-        <update_rate>10</update_rate>
+        <update_rate>30</update_rate>
         <always_on>true</always_on>
         <visualize>true</visualize>
         <camera>

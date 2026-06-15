@@ -65,6 +65,15 @@ def generate_launch_description():
         ]
     )
 
+    # ── 4. Depth-image coloriser (float32 → mono8 for RViz Image display) ─────
+    depth_coloriser = Node(
+        package='mir_navigation',
+        executable='depth_colorizer.py',
+        name='depth_colorizer',
+        output='screen',
+        parameters=[{'use_sim_time': use_sim_time}]
+    )
+
     return LaunchDescription([
         DeclareLaunchArgument(
             'headless',
@@ -81,4 +90,5 @@ def generate_launch_description():
         gazebo_launch,
         navigation_launch,
         rviz_node,
+        depth_coloriser,
     ])
