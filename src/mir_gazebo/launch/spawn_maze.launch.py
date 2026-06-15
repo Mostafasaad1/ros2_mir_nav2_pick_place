@@ -112,6 +112,8 @@ def generate_launch_description():
             '/joint_states@sensor_msgs/msg/JointState[gz.msgs.Model',
             # Drive command  ROS → Gz  (consumed by gz-sim-diff-drive-system)
             '/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist',
+            # Nav2 velocity smoother output also drives the robot
+            '/cmd_vel_smoothed@geometry_msgs/msg/Twist]gz.msgs.Twist',
         ],
     )
 

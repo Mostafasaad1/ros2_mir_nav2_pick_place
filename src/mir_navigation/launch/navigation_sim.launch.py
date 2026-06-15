@@ -1,48 +1,84 @@
 import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.actions import (
+    DeclareLaunchArgument,
+    IncludeLaunchDescription,
+    TimerAction,
+)
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
+from launch_ros.actions import Node
+
 
 def generate_launch_description():
-    mir_nav_dir = get_package_share_directory('mir_navigation')
+    mir_nav_dir    = get_package_share_directory('mir_navigation')
     mir_gazebo_dir = get_package_share_directory('mir_gazebo')
 
-    # Launch Configurations
-    headless = LaunchConfiguration('headless', default='false')
+    # ── Launch arguments ────────────────────────────────────────────────────
+    headless     = LaunchConfiguration('headless',     default='false')
+    use_sim_time = LaunchConfiguration('use_sim_time', default='true')
 
-    # Include Gazebo simulation (spawns maze and robot)
+    # ── 1. Gazebo simulation (robot + maze) ─────────────────────────────────
     gazebo_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(mir_gazebo_dir, 'launch', 'spawn_maze.launch.py')
         ),
         launch_arguments={
-            'headless': headless,
+            'headless':     headless,
+            'use_sim_time': use_sim_time,
         }.items()
     )
 
-    # Include Navigation stack (Nav2)
-    navigation_launch = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(
-            os.path.join(mir_nav_dir, 'launch', 'navigation.launch.py')
-        )
+    # ── 2. Nav2 navigation stack ─────────────────────────────────────────────
+    # Delayed 3 s to give Gazebo time to publish /clock and /tf before
+    # the Nav2 lifecycle manager starts checking transforms.
+    navigation_launch = TimerAction(
+        period=3.0,
+        actions=[
+            IncludeLaunchDescription(
+                PythonLaunchDescriptionSource(
+                    os.path.join(mir_nav_dir, 'launch', 'navigation.launch.py')
+                ),
+                launch_arguments={
+                    'use_sim_time': use_sim_time,
+                    'use_rviz':     'False',   # RViz started separately below
+                }.items()
+            )
+        ]
     )
 
-    # Include RViz2 for visualization and goal setting
-    rviz_launch = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(
-            os.path.join(mir_nav_dir, 'launch', 'rviz.launch.py')
-        )
+    # ── 3. RViz2  ───────────────────────────────────────────────────────────
+    # Delayed 4 s so Nav2 topics exist when RViz subscribes.
+    rviz_config = os.path.join(mir_nav_dir, 'rviz', 'navigation.rviz')
+    rviz_node = TimerAction(
+        period=4.0,
+        actions=[
+            Node(
+                package='rviz2',
+                executable='rviz2',
+                name='rviz2',
+                output='screen',
+                arguments=['-d', rviz_config],
+                parameters=[{'use_sim_time': use_sim_time}],
+            )
+        ]
     )
 
     return LaunchDescription([
         DeclareLaunchArgument(
             'headless',
             default_value='false',
-            description='Run Gazebo in headless mode (server only) if true, otherwise start GUI'
+            description='Run Gazebo in headless mode (server only) if true, else show GUI'
         ),
+        DeclareLaunchArgument(
+            'use_sim_time',
+            default_value='true',
+            description='Use simulation clock (from Gazebo /clock)'
+        ),
+
+        # Launch order: Gazebo → (3s delay) Nav2 → (4s delay) RViz2
         gazebo_launch,
         navigation_launch,
-        rviz_launch
+        rviz_node,
     ])
