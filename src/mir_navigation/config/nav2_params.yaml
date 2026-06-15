@@ -13,8 +13,8 @@ amcl:
     global_frame_id: map
     set_initial_pose: true
     initial_pose:
-      x: 0.19
-      y: 1.19
+      x: -0.20
+      y: -0.20
       z: 0.0
       yaw: 0.0
     lambda_short: 0.1
