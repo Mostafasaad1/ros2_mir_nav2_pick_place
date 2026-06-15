@@ -338,6 +338,40 @@ Visualization Manager:
         Reliability Policy: Reliable
         Value: /local_costmap/published_footprint
       Value: true
+    - Class: rviz_default_plugins/Image
+      Enabled: true
+      Name: CameraRGBImage
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /camera/image
+      Value: true
+    - Class: rviz_default_plugins/Image
+      Enabled: true
+      Name: CameraDepthImage
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /camera/depth_image
+      Value: true
+    - Class: rviz_default_plugins/PointCloud2
+      Alpha: 1
+      Color Transformer: RGB8
+      Enabled: true
+      Name: CameraPointCloud
+      Queue Size: 10
+      Size (Pixels): 2
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /camera/points
+      Value: true
   Enabled: true
   Global Options:
     Background Color: 48; 48; 48
