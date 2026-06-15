@@ -1,0 +1,12 @@
+# Goal
+geometry_msgs/PoseStamped pick_pose
+geometry_msgs/PoseStamped place_pose
+string payload_name
+---
+# Result
+bool success
+string message
+---
+# Feedback
+string current_state
+float32 percent_complete

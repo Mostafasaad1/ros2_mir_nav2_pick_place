@@ -1,0 +1,8 @@
+# Request
+string model_name
+geometry_msgs/Pose pose
+bool spawn
+---
+# Response
+bool success
+string message

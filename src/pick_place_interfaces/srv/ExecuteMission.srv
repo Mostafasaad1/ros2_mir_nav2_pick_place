@@ -1,0 +1,8 @@
+# Request
+geometry_msgs/PoseStamped pick_pose
+geometry_msgs/PoseStamped place_pose
+string payload_name
+---
+# Response
+bool success
+string message
