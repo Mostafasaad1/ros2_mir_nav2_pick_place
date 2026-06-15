@@ -2,6 +2,7 @@
   <!-- Import sensor macros -->
   <xacro:include filename="sensors/sick_lidar.xacro" />
   <xacro:include filename="sensors/imu.xacro" />
+  <xacro:include filename="sensors/realsense_d435.xacro" />
 
   <!-- necessary because args cannot be accessed inside ${} expressions -->
   <link name="base_footprint"/>
@@ -40,6 +41,9 @@
 
   <!-- IMU Sensor -->
   <xacro:imu_sensor prefix="imu" parent="base_link" topic="/imu" xyz="0.0 0.0 0.25" rpy="0 0 0"/>
+
+  <!-- Intel RealSense D435 RGB-D Camera -->
+  <xacro:realsense_d435 prefix="camera" parent="base_link" topic="camera" xyz="0.43 0.0 0.38" rpy="0 0.087 0"/>
   <!-- Ultrasound sensors -->
   <joint name="us_1_joint" type="fixed">
     <!-- right ultrasound -->
@@ -468,7 +472,7 @@
       <!-- topics — bridged via ros_gz_bridge in spawn_maze.launch.py -->
       <topic>cmd_vel</topic>
       <odom_topic>odom</odom_topic>
-      <tf_topic>/tf</tf_topic>
+      <tf_topic>/gazebo/tf</tf_topic>
       <frame_id>odom</frame_id>
       <child_frame_id>base_footprint</child_frame_id>
       <odom_publish_frequency>50</odom_publish_frequency>

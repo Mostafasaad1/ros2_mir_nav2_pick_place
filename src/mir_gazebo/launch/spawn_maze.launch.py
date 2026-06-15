@@ -69,8 +69,7 @@ def generate_launch_description():
     )
 
     # ── 4. Spawn robot from /robot_description ──────────────────────────────
-    # Spawn in the clear SW quadrant of the maze.
-    # (0,0) sits inside wall_inner_3 — the vertical divider at x=0, y∈[-3,3])
+    # Spawn inside mapped free space near the maze centre (5m wall clearance).
     spawn_entity = Node(
         package='ros_gz_sim',
         executable='create',
@@ -79,8 +78,8 @@ def generate_launch_description():
         arguments=[
             '-name',  'mir',
             '-topic', '/robot_description',
-            '-x',     '-5.0',
-            '-y',     '-6.0',
+            '-x',     '0.19',
+            '-y',     '1.19',
             '-z',     '0.15',
         ],
     )
@@ -101,6 +100,12 @@ def generate_launch_description():
             '/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan',
             '/imu@sensor_msgs/msg/Imu[gz.msgs.IMU',
             '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
+            # Camera sensor data Gz → ROS
+            '/camera/image@sensor_msgs/msg/Image[gz.msgs.Image',
+            '/camera/depth_image@sensor_msgs/msg/Image[gz.msgs.Image',
+            '/camera/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked',
+            '/camera/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo',
+            '/camera/depth_image/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo',
             # Odometry + TF + Joint States  Gz → ROS  (published by gz-sim-diff-drive-system & joint-state-publisher)
             '/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry',
             '/tf@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V',
