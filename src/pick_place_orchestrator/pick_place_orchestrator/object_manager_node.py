@@ -57,9 +57,20 @@ class ObjectManagerNode(Node):
         t4 = +1.0 - 2.0 * (y * y + z * z)
         yaw = math.atan2(t3, t4)
 
+        # Translate Map frame coordinates (ROS) to Gazebo world frame coordinates
+        # Map origin (0,0) corresponds to (-4.8, -5.8) in Gazebo.
+        gz_x = pose.position.x - 4.8
+        gz_y = pose.position.y - 5.8
+        gz_z = pose.position.z
+
+        self.get_logger().info(
+            f"Translated map pose ({pose.position.x:.2f}, {pose.position.y:.2f}) "
+            f"to Gazebo pose ({gz_x:.2f}, {gz_y:.2f})"
+        )
+
         sdf_content = f"""<sdf version='1.6'>
   <model name='{name}'>
-    <pose>{pose.position.x} {pose.position.y} {pose.position.z} {roll} {pitch} {yaw}</pose>
+    <pose>{gz_x} {gz_y} {gz_z} {roll} {pitch} {yaw}</pose>
     <link name='link'>
       <inertial>
         <mass>0.1</mass>
