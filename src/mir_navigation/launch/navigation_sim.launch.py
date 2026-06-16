@@ -1,6 +1,7 @@
 import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
+import launch.conditions
 from launch.actions import (
     DeclareLaunchArgument,
     IncludeLaunchDescription,
@@ -18,6 +19,7 @@ def generate_launch_description():
     # ── Launch arguments ────────────────────────────────────────────────────
     headless     = LaunchConfiguration('headless',     default='false')
     use_sim_time = LaunchConfiguration('use_sim_time', default='true')
+    use_rviz     = LaunchConfiguration('use_rviz',     default='true')
 
     # ── 1. Gazebo simulation (robot + maze) ─────────────────────────────────
     gazebo_launch = IncludeLaunchDescription(
@@ -62,7 +64,8 @@ def generate_launch_description():
                 arguments=['-d', rviz_config],
                 parameters=[{'use_sim_time': use_sim_time}],
             )
-        ]
+        ],
+        condition=launch.conditions.IfCondition(use_rviz)
     )
 
     # ── 4. Depth-image coloriser (float32 → mono8 for RViz Image display) ─────
@@ -84,6 +87,11 @@ def generate_launch_description():
             'use_sim_time',
             default_value='true',
             description='Use simulation clock (from Gazebo /clock)'
+        ),
+        DeclareLaunchArgument(
+            'use_rviz',
+            default_value='true',
+            description='Launch RViz'
         ),
 
         # Launch order: Gazebo → (3s delay) Nav2 → (4s delay) RViz2

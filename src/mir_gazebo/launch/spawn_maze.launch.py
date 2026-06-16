@@ -78,8 +78,8 @@ def generate_launch_description():
         arguments=[
             '-name',  'mir',
             '-topic', '/robot_description',
-            '-x',     '-5.0',
-            '-y',     '-6.0',
+            '-x',     '0.19',
+            '-y',     '1.19',
             '-z',     '0.15',
         ],
     )

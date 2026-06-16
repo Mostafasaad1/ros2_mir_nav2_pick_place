@@ -57,10 +57,10 @@ class ObjectManagerNode(Node):
         t4 = +1.0 - 2.0 * (y * y + z * z)
         yaw = math.atan2(t3, t4)
 
-        sdf_content = f"""<sdf version="1.6">
-  <model name="{name}">
+        sdf_content = f"""<sdf version='1.6'>
+  <model name='{name}'>
     <pose>{pose.position.x} {pose.position.y} {pose.position.z} {roll} {pitch} {yaw}</pose>
-    <link name="link">
+    <link name='link'>
       <inertial>
         <mass>0.1</mass>
         <inertia>
@@ -72,7 +72,7 @@ class ObjectManagerNode(Node):
           <izz>0.00267</izz>
         </inertia>
       </inertial>
-      <collision name="collision">
+      <collision name='collision'>
         <geometry>
           <box>
             <size>0.4 0.4 0.4</size>
@@ -87,7 +87,7 @@ class ObjectManagerNode(Node):
           </friction>
         </surface>
       </collision>
-      <visual name="visual">
+      <visual name='visual'>
         <geometry>
           <box>
             <size>0.4 0.4 0.4</size>
