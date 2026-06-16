@@ -1,0 +1,9 @@
+<library path="pick_place_panel">
+  <class name="mir_navigation/PickPlacePanel"
+         type="mir_navigation::PickPlacePanel"
+         base_class_type="rviz_common::Panel">
+    <description>
+      A plain panel to configure and trigger the autonomous pick-and-place mission.
+    </description>
+  </class>
+</library>

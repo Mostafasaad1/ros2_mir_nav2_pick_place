@@ -51,7 +51,7 @@ def generate_launch_description():
 
     # ── 3. RViz2  ───────────────────────────────────────────────────────────
     # Delayed 10.0 s so Nav2 topics and AMCL are fully active before RViz loads.
-    rviz_config = os.path.join(mir_nav_dir, 'rviz', 'navigation.rviz')
+    rviz_config = os.path.join(mir_nav_dir, 'rviz', 'navigation_pick_place.rviz')
     rviz_node = TimerAction(
         period=10.0,
         actions=[

@@ -24,8 +24,11 @@
   <depend>rclcpp_action</depend>
   <depend>nav2_msgs</depend>
   <depend>geometry_msgs</depend>
+  <depend>rviz_common</depend>
+  <depend>pick_place_interfaces</depend>
 
   <export>
     <build_type>ament_cmake</build_type>
+    <rviz_common plugin="${prefix}/plugins.xml" />
   </export>
 </package>
