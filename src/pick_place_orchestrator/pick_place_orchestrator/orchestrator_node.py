@@ -10,6 +10,10 @@ from action_msgs.msg import GoalStatus
 from geometry_msgs.msg import PoseStamped, Pose
 from nav2_msgs.action import NavigateToPose
 
+from tf2_ros import TransformException
+from tf2_ros.buffer import Buffer
+from tf2_ros.transform_listener import TransformListener
+
 from pick_place_interfaces.srv import ExecuteMission, SpawnObject
 from pick_place_interfaces.action import PickPlaceMission
 
@@ -58,6 +62,10 @@ class PickPlaceOrchestrator(Node):
             callback_group=self.cb_group
         )
 
+        # TF Listener
+        self.tf_buffer = Buffer()
+        self.tf_listener = TransformListener(self.tf_buffer, self)
+
         self.get_logger().info("Orchestrator Node Ready.")
 
     def wait_for_future(self, future, timeout_sec=None):
@@ -68,6 +76,29 @@ class PickPlaceOrchestrator(Node):
                 return None
             time.sleep(0.05)
         return future.result()
+
+    def get_robot_pose(self):
+        """Query TF to find the exact current pose of the robot in the map frame."""
+        try:
+            # Look up the transform from map to base_footprint
+            trans = self.tf_buffer.lookup_transform(
+                'map',
+                'base_footprint',
+                rclpy.time.Time(),
+                timeout=rclpy.duration.Duration(seconds=1.0)
+            )
+            pose = Pose()
+            pose.position.x = trans.transform.translation.x
+            pose.position.y = trans.transform.translation.y
+            pose.position.z = trans.transform.translation.z
+            pose.orientation = trans.transform.rotation
+            self.get_logger().info(
+                f"Retrieved actual robot pose via TF: x={pose.position.x:.2f}, y={pose.position.y:.2f}"
+            )
+            return pose
+        except TransformException as ex:
+            self.get_logger().error(f"Could not transform map to base_footprint: {ex}")
+            return None
 
     def navigate_to(self, pose_stamped):
         """Send navigation goal to Nav2 and wait for the result."""
@@ -149,12 +180,17 @@ class PickPlaceOrchestrator(Node):
         if feedback_callback:
             feedback_callback(self.state, 0.3)
 
-        # Spawn object on top of the robot (z-offset of 0.45m sits on the MiR deck)
+        # Retrieve the actual robot pose to spawn the box exactly in the center of the deck
+        current_pose = self.get_robot_pose()
+        if current_pose is None:
+            self.get_logger().warn("Could not retrieve current robot pose via TF. Falling back to goal pick pose.")
+            current_pose = pick_pose.pose
+
         spawn_pose = Pose()
-        spawn_pose.position.x = pick_pose.pose.position.x
-        spawn_pose.position.y = pick_pose.pose.position.y
-        spawn_pose.position.z = 0.45
-        spawn_pose.orientation = pick_pose.pose.orientation
+        spawn_pose.position.x = current_pose.position.x
+        spawn_pose.position.y = current_pose.position.y
+        spawn_pose.position.z = 0.57
+        spawn_pose.orientation = current_pose.orientation
 
         success, msg = self.call_spawn_object(payload_name, spawn_pose, spawn=True)
         if not success:
