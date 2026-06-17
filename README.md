@@ -46,6 +46,7 @@ colcon build --symlink-install
 
 # Source the overlay
 source install/setup.bash
+source install/setup.zsh
 ```
 
 ## Launch Files Reference
@@ -56,7 +57,7 @@ The project provides several launch files, ranging from standalone component tes
 
 * **`pick_place_sim.launch.py`**: The primary full-system simulation. Launches the Gazebo maze, Nav2 stack with a static map, robot description, controllers, and the pick-and-place orchestrator nodes for an end-to-end mission.
   ```bash
-  ros2 launch pick_place_orchestrator pick_place_sim.launch.py
+  ros2 launch pick_place_orchestrator pick_place_sim.launch.py headless:=false use_rviz:=true
   ```
 * **`pick_place.launch.py`**: Starts the standalone pick-and-place nodes (Object Manager and Orchestrator) without launching Gazebo or the navigation stack.
   ```bash
