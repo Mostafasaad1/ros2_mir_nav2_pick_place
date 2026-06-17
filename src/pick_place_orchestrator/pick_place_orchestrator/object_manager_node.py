@@ -58,9 +58,9 @@ class ObjectManagerNode(Node):
         yaw = math.atan2(t3, t4)
 
         # Translate Map frame coordinates (ROS) to Gazebo world frame coordinates
-        # Map origin (0,0) corresponds to (-4.8, -5.8) in Gazebo.
-        gz_x = pose.position.x - 4.8
-        gz_y = pose.position.y - 5.8
+        # Map origin (0,0) corresponds to (-5.0, -6.0) in Gazebo.
+        gz_x = pose.position.x - 5.0
+        gz_y = pose.position.y - 6.0
         gz_z = pose.position.z
 
         self.get_logger().info(

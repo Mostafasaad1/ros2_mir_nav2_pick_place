@@ -93,6 +93,19 @@ Visualization Manager:
           Show Axes: false
           Show Trail: false
           Value: true
+        camera_depth_frame:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        camera_depth_optical_frame:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        camera_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
         fl_caster_rotation_link:
           Alpha: 1
           Show Axes: false
@@ -232,7 +245,7 @@ Visualization Manager:
       Position Transformer: XYZ
       Selectable: true
       Size (Pixels): 3
-      Size (m): 0.02
+      Size (m): 0.019999999552965164
       Style: Points
       Topic:
         Depth: 5
@@ -260,7 +273,9 @@ Visualization Manager:
         {}
       Update Interval: 0
       Value: false
-    - Alpha: 0.6
+    - Alpha: 0.6000000238418579
+      Binary representation: false
+      Binary threshold: 100
       Class: rviz_default_plugins/Map
       Color Scheme: costmap
       Draw Behind: false
@@ -269,6 +284,7 @@ Visualization Manager:
       Topic:
         Depth: 5
         Durability Policy: Transient Local
+        Filter size: 10
         History Policy: Keep Last
         Reliability Policy: Reliable
         Value: /global_costmap/costmap
@@ -280,7 +296,9 @@ Visualization Manager:
         Value: /global_costmap/costmap_updates
       Use Timestamp: false
       Value: true
-    - Alpha: 0.6
+    - Alpha: 0.6000000238418579
+      Binary representation: false
+      Binary threshold: 100
       Class: rviz_default_plugins/Map
       Color Scheme: costmap
       Draw Behind: false
@@ -289,6 +307,7 @@ Visualization Manager:
       Topic:
         Depth: 5
         Durability Policy: Transient Local
+        Filter size: 10
         History Policy: Keep Last
         Reliability Policy: Reliable
         Value: /local_costmap/costmap
@@ -301,48 +320,74 @@ Visualization Manager:
       Use Timestamp: false
       Value: true
     - Alpha: 1
+      Buffer Length: 1
       Class: rviz_default_plugins/Path
       Color: 0; 255; 0
       Enabled: true
+      Head Diameter: 0.30000001192092896
+      Head Length: 0.20000000298023224
+      Length: 0.30000001192092896
       Line Style: Lines
-      Line Width: 0.05
+      Line Width: 0.05000000074505806
       Name: PlannedPath
+      Offset:
+        X: 0
+        Y: 0
+        Z: 0
+      Pose Color: 255; 85; 255
+      Pose Style: None
+      Radius: 0.029999999329447746
+      Shaft Diameter: 0.10000000149011612
+      Shaft Length: 0.10000000149011612
       Topic:
         Depth: 5
         Durability Policy: Volatile
+        Filter size: 10
         History Policy: Keep Last
         Reliability Policy: Reliable
         Value: /plan
       Value: true
-    - Class: rviz_default_plugins/PoseArray
+    - Alpha: 1
+      Arrow Length: 0.30000001192092896
+      Axes Length: 0.30000001192092896
+      Axes Radius: 0.009999999776482582
+      Class: rviz_default_plugins/PoseArray
       Color: 255; 0; 0
       Enabled: true
-      Head Length: 0.15
-      Head Radius: 0.03
+      Head Length: 0.15000000596046448
+      Head Radius: 0.029999999329447746
       Name: ParticleCloud
-      Shaft Length: 0.1
-      Shaft Radius: 0.01
+      Shaft Length: 0.10000000149011612
+      Shaft Radius: 0.009999999776482582
+      Shape: Arrow (Flat)
       Topic:
         Depth: 5
         Durability Policy: Volatile
+        Filter size: 10
         History Policy: Keep Last
         Reliability Policy: Reliable
         Value: /particle_cloud
       Value: true
-    - Class: rviz_default_plugins/Polygon
+    - Alpha: 1
+      Class: rviz_default_plugins/Polygon
       Color: 0; 0; 255
       Enabled: true
       Name: Footprint
       Topic:
         Depth: 5
         Durability Policy: Volatile
+        Filter size: 10
         History Policy: Keep Last
         Reliability Policy: Reliable
         Value: /local_costmap/published_footprint
       Value: true
     - Class: rviz_default_plugins/Image
       Enabled: true
+      Max Value: 1
+      Median window: 5
+      Min Value: 0
       Name: CameraRGBImage
+      Normalize Range: true
       Topic:
         Depth: 10
         Durability Policy: Volatile
@@ -352,6 +397,9 @@ Visualization Manager:
       Value: true
     - Class: rviz_default_plugins/Image
       Enabled: true
+      Max Value: 1
+      Median window: 5
+      Min Value: 0
       Name: CameraDepthImage
       Normalize Range: false
       Topic:
@@ -361,19 +409,38 @@ Visualization Manager:
         Reliability Policy: Best Effort
         Value: /camera/depth_visual
       Value: true
-    - Class: rviz_default_plugins/PointCloud2
-      Alpha: 1
+    - Alpha: 1
+      Autocompute Intensity Bounds: true
+      Autocompute Value Bounds:
+        Max Value: 10
+        Min Value: -10
+        Value: true
+      Axis: Z
+      Channel Name: intensity
+      Class: rviz_default_plugins/PointCloud2
+      Color: 255; 255; 255
       Color Transformer: RGB8
+      Decay Time: 0
       Enabled: true
+      Invert Rainbow: false
+      Max Color: 255; 255; 255
+      Max Intensity: 4096
+      Min Color: 0; 0; 0
+      Min Intensity: 0
       Name: CameraPointCloud
-      Queue Size: 10
+      Position Transformer: XYZ
+      Selectable: true
       Size (Pixels): 2
+      Size (m): 0.009999999776482582
+      Style: Flat Squares
       Topic:
         Depth: 5
         Durability Policy: Volatile
         History Policy: Keep Last
         Reliability Policy: Reliable
         Value: /camera/points
+      Use Fixed Frame: true
+      Use rainbow: true
       Value: true
   Enabled: true
   Global Options:
@@ -442,18 +509,24 @@ Visualization Manager:
       Yaw: 0.785398006439209
     Saved: ~
 Window Geometry:
-  Displays:
+  CameraDepthImage:
     collapsed: false
+  CameraRGBImage:
+    collapsed: false
+  Displays:
+    collapsed: true
   Height: 1008
-  Hide Left Dock: false
+  Hide Left Dock: true
   Hide Right Dock: false
-  QMainWindow State: 000000ff00000000fd0000000100000000000001ad0000037dfc0200000002fc0000004c0000037d0000011b0100001dfa000000020100000003fb0000000a005600690065007700730100000000ffffffff0000011001000003fb0000001e0054006f006f006c002000500072006f00700065007200740069006500730100000000ffffffff0000009c01000003fb000000100044006900730070006c0061007900730100000000000001ad0000016a01000003fb0000001200530065006c0065006300740069006f006e000000018c000000980000007901000003000005d20000037d00000004000000040000000800000008fc0000000100000002000000010000000a0054006f006f006c00730100000000ffffffff0000000000000000
+  Pick Place Control:
+    collapsed: false
+  QMainWindow State: 000000ff00000000fd0000000200000000000001ad0000037dfc0200000002fc0000004c0000037d0000000000fffffffaffffffff0100000003fb0000000a005600690065007700730000000000ffffffff0000011001000003fb0000001e0054006f006f006c002000500072006f00700065007200740069006500730000000000ffffffff0000009c01000003fb000000100044006900730070006c0061007900730000000000000001ad0000016a01000003fb0000001200530065006c0065006300740069006f006e000000018c00000098000000790100000300000001000001440000037dfc0200000003fb0000001c00430061006d0065007200610052004700420049006d006100670065010000004c000000c90000002201000003fb0000002000430061006d006500720061004400650070007400680049006d0061006700650100000116000000cb0000002201000003fb00000024005000690063006b00200050006c00610063006500200043006f006e00740072006f006c01000001e2000001e70000012a010000030000027b0000037d00000004000000040000000800000008fc0000000100000002000000010000000a0054006f006f006c00730100000000ffffffff0000000000000000
   Selection:
     collapsed: false
   Tool Properties:
-    collapsed: false
+    collapsed: true
   Views:
-    collapsed: false
-  Width: 1920
+    collapsed: true
+  Width: 960
   X: 0
   Y: 0

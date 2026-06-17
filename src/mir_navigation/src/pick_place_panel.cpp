@@ -33,25 +33,33 @@ PickPlacePanel::PickPlacePanel(QWidget * parent)
   pick_y_spin_->setValue(1.00);
   grid->addWidget(pick_y_spin_, 0, 3);
 
+  // Set Pick from Map Button
+  set_pick_btn_ = new QPushButton("Set Pick from Map", this);
+  grid->addWidget(set_pick_btn_, 1, 0, 1, 4);
+
   // Place Pose Inputs
-  grid->addWidget(new QLabel("Place X:"), 1, 0);
+  grid->addWidget(new QLabel("Place X:"), 2, 0);
   place_x_spin_ = new QDoubleSpinBox(this);
   place_x_spin_->setRange(-20.0, 20.0);
   place_x_spin_->setSingleStep(0.1);
   place_x_spin_->setValue(6.00);
-  grid->addWidget(place_x_spin_, 1, 1);
+  grid->addWidget(place_x_spin_, 2, 1);
 
-  grid->addWidget(new QLabel("Place Y:"), 1, 2);
+  grid->addWidget(new QLabel("Place Y:"), 2, 2);
   place_y_spin_ = new QDoubleSpinBox(this);
   place_y_spin_->setRange(-20.0, 20.0);
   place_y_spin_->setSingleStep(0.1);
   place_y_spin_->setValue(0.00);
-  grid->addWidget(place_y_spin_, 1, 3);
+  grid->addWidget(place_y_spin_, 2, 3);
+
+  // Set Place from Map Button
+  set_place_btn_ = new QPushButton("Set Place from Map", this);
+  grid->addWidget(set_place_btn_, 3, 0, 1, 4);
 
   // Payload Name Input
-  grid->addWidget(new QLabel("Payload Name:"), 2, 0);
+  grid->addWidget(new QLabel("Payload Name:"), 4, 0);
   payload_input_ = new QLineEdit("quickstart_box", this);
-  grid->addWidget(payload_input_, 2, 1, 1, 3);
+  grid->addWidget(payload_input_, 4, 1, 1, 3);
 
   layout->addLayout(grid);
 
@@ -65,6 +73,9 @@ PickPlacePanel::PickPlacePanel(QWidget * parent)
   layout->addWidget(status_label_);
 
   connect(start_button_, &QPushButton::clicked, this, &PickPlacePanel::sendMission);
+  connect(set_pick_btn_, &QPushButton::clicked, this, &PickPlacePanel::startPickCapture);
+  connect(set_place_btn_, &QPushButton::clicked, this, &PickPlacePanel::startPlaceCapture);
+  connect(this, &PickPlacePanel::poseReceived, this, &PickPlacePanel::onPoseReceived);
 }
 
 PickPlacePanel::~PickPlacePanel()
@@ -79,6 +90,13 @@ void PickPlacePanel::onInitialize()
   
   // Create Service Client
   client_ = node_->create_client<pick_place_interfaces::srv::ExecuteMission>("pick_place_mission");
+
+  // Create Subscriber to /goal_pose
+  pose_sub_ = node_->create_subscription<geometry_msgs::msg::PoseStamped>(
+    "goal_pose",
+    10,
+    std::bind(&PickPlacePanel::goalPoseCallback, this, std::placeholders::_1)
+  );
 }
 
 void PickPlacePanel::sendMission()
@@ -131,6 +149,83 @@ void PickPlacePanel::sendMission()
   };
 
   client_->async_send_request(request, response_received_callback);
+}
+
+void PickPlacePanel::startPickCapture()
+{
+  if (capture_state_ != CaptureState::NONE) {
+    // Reset if clicked again
+    capture_state_ = CaptureState::NONE;
+    set_pick_btn_->setText("Set Pick from Map");
+    set_place_btn_->setText("Set Place from Map");
+    set_pick_btn_->setEnabled(true);
+    set_place_btn_->setEnabled(true);
+    start_button_->setEnabled(true);
+    status_label_->setText("Status: Capture cancelled.");
+    return;
+  }
+
+  capture_state_ = CaptureState::WAITING_PICK;
+  set_pick_btn_->setText("Waiting for 2D Goal click...");
+  set_place_btn_->setEnabled(false);
+  start_button_->setEnabled(false);
+  status_label_->setText("Status: Select \"2D Goal Pose\" in RViz toolbar and click the pick point on the map.");
+}
+
+void PickPlacePanel::startPlaceCapture()
+{
+  if (capture_state_ != CaptureState::NONE) {
+    // Reset if clicked again
+    capture_state_ = CaptureState::NONE;
+    set_pick_btn_->setText("Set Pick from Map");
+    set_place_btn_->setText("Set Place from Map");
+    set_pick_btn_->setEnabled(true);
+    set_place_btn_->setEnabled(true);
+    start_button_->setEnabled(true);
+    status_label_->setText("Status: Capture cancelled.");
+    return;
+  }
+
+  capture_state_ = CaptureState::WAITING_PLACE;
+  set_place_btn_->setText("Waiting for 2D Goal click...");
+  set_pick_btn_->setEnabled(false);
+  start_button_->setEnabled(false);
+  status_label_->setText("Status: Select \"2D Goal Pose\" in RViz toolbar and click the place point on the map.");
+}
+
+void PickPlacePanel::goalPoseCallback(const geometry_msgs::msg::PoseStamped::SharedPtr msg)
+{
+  if (capture_state_ == CaptureState::NONE) {
+    return;
+  }
+
+  // Extract coordinates
+  double x = msg->pose.position.x;
+  double y = msg->pose.position.y;
+
+  // Emit Qt Signal (for thread-safe UI update)
+  Q_EMIT poseReceived(x, y);
+}
+
+void PickPlacePanel::onPoseReceived(double x, double y)
+{
+  if (capture_state_ == CaptureState::WAITING_PICK) {
+    pick_x_spin_->setValue(x);
+    pick_y_spin_->setValue(y);
+    status_label_->setText(QString("Status: Set Pick coordinates to (%1, %2)").arg(x).arg(y));
+  } else if (capture_state_ == CaptureState::WAITING_PLACE) {
+    place_x_spin_->setValue(x);
+    place_y_spin_->setValue(y);
+    status_label_->setText(QString("Status: Set Place coordinates to (%1, %2)").arg(x).arg(y));
+  }
+
+  // Restore UI state
+  capture_state_ = CaptureState::NONE;
+  set_pick_btn_->setText("Set Pick from Map");
+  set_place_btn_->setText("Set Place from Map");
+  set_pick_btn_->setEnabled(true);
+  set_place_btn_->setEnabled(true);
+  start_button_->setEnabled(true);
 }
 
 }  // namespace mir_navigation
