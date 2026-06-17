@@ -48,37 +48,60 @@ colcon build --symlink-install
 source install/setup.bash
 ```
 
-## Running the Simulation
+## Launch Files Reference
 
-The project provides several launch files depending on the functionality you wish to test.
+The project provides several launch files, ranging from standalone component tests to full end-to-end simulations.
 
-### 1. Full Pick-and-Place Mission Simulation
+### `pick_place_orchestrator`
 
-This launch file brings up Gazebo, the robot, Nav2, RViz, and the orchestrator nodes to execute end-to-end missions:
+* **`pick_place_sim.launch.py`**: The primary full-system simulation. Launches the Gazebo maze, Nav2 stack with a static map, robot description, controllers, and the pick-and-place orchestrator nodes for an end-to-end mission.
+  ```bash
+  ros2 launch pick_place_orchestrator pick_place_sim.launch.py
+  ```
+* **`pick_place.launch.py`**: Starts the standalone pick-and-place nodes (Object Manager and Orchestrator) without launching Gazebo or the navigation stack.
+  ```bash
+  ros2 launch pick_place_orchestrator pick_place.launch.py
+  ```
 
-```bash
-ros2 launch pick_place_orchestrator pick_place_sim.launch.py
-```
+### `mir_navigation`
 
-You can interact with the mission using the custom RViz panel provided in the `mir_navigation` package.
+* **`navigation_sim.launch.py`**: Launches the Gazebo simulation and Nav2 stack with AMCL and a static map for autonomous navigation testing, without the orchestrator.
+  ```bash
+  ros2 launch mir_navigation navigation_sim.launch.py
+  ```
+* **`slam.launch.py`**: Launches the Gazebo simulation with `slam_toolbox` in asynchronous mode, allowing the robot to map the maze environment dynamically.
+  ```bash
+  ros2 launch mir_navigation slam.launch.py
+  ```
+* **`navigation.launch.py`**: Launches the core Nav2 stack nodes (AMCL, Planner, Controller, Recoveries) using predefined parameters. Usually called by other wrapper launch files.
+  ```bash
+  ros2 launch mir_navigation navigation.launch.py
+  ```
+* **`rviz.launch.py`**: Standalone launch file for RViz configured with the `navigation.rviz` display settings.
+  ```bash
+  ros2 launch mir_navigation rviz.launch.py
+  ```
 
-### 2. Autonomous Navigation Only
+### `mir_gazebo`
 
-To launch the robot with a pre-built static map and Nav2 (AMCL localization):
+* **`spawn_maze.launch.py`**: Launches the Gazebo Harmonic maze world, spawns the MiR robot model, and starts the ROS-Gazebo bridge for topics and TF.
+  ```bash
+  ros2 launch mir_gazebo spawn_maze.launch.py
+  ```
 
-```bash
-ros2 launch mir_navigation navigation_sim.launch.py
-```
+### `mir_control`
 
-### 3. SLAM and Mapping
+* **`mir_control.launch.py`**: Loads and starts the `diff_drive_controller` and `joint_state_broadcaster` via `ros2_control`.
+  ```bash
+  ros2 launch mir_control mir_control.launch.py
+  ```
 
-To launch the robot in the Gazebo maze with SLAM Toolbox running to generate a new map:
+### `mir_description`
 
-```bash
-ros2 launch mir_navigation slam.launch.py
-```
-
-You can save the generated map using the SLAM Toolbox RViz plugin or via the command line once you have sufficiently explored the environment.
+* **`display.launch.py`**: Launches RViz with a `joint_state_publisher_gui` to visualize the MiR robot's URDF/Xacro standalone.
+  ```bash
+  ros2 launch mir_description display.launch.py
+  ```
 
 ## License
 
