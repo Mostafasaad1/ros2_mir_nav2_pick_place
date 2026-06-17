@@ -1,6 +1,8 @@
-# Mobile Robot Simulation and Navigation
+# ros2_mir_nav2_pick_place
 
-A comprehensive ROS 2 workspace for simulating, controlling, and navigating a mobile robot (MiR-inspired) in Gazebo Harmonic. This repository includes complete packages for differential drive control, SLAM, Nav2 integration, and a custom orchestrator for pick-and-place missions.
+A comprehensive ROS 2 workspace for simulating, controlling, and navigating a **MiR 100** mobile robot in Gazebo Harmonic. This repository includes complete packages for differential drive control, SLAM, Nav2 integration, and a custom orchestrator for pick-and-place missions. It features an **interactive RViz GUI** for dispatching missions and selecting pick/place poses directly from the map.
+
+> **Note:** The foundational URDF model for the MiR 100 used in this project was sourced and adapted from the [URDF dataset GitHub repository](https://github.com/Daniella1/urdf_files_dataset).
 
 ## System Requirements
 
@@ -46,7 +48,6 @@ colcon build --symlink-install
 
 # Source the overlay
 source install/setup.bash
-source install/setup.zsh
 ```
 
 ## Launch Files Reference
@@ -56,6 +57,9 @@ The project provides several launch files, ranging from standalone component tes
 ### `pick_place_orchestrator`
 
 * **`pick_place_sim.launch.py`**: The primary full-system simulation. Launches the Gazebo maze, Nav2 stack with a static map, robot description, controllers, and the pick-and-place orchestrator nodes for an end-to-end mission.
+  
+  <img width="480" height="270" alt="Pick and Place Demo" src="https://github.com/user-attachments/assets/df273984-ecd8-43da-b786-f4daa056a523" />
+  
   ```bash
   ros2 launch pick_place_orchestrator pick_place_sim.launch.py headless:=false use_rviz:=true
   ```
@@ -67,6 +71,9 @@ The project provides several launch files, ranging from standalone component tes
 ### `mir_navigation`
 
 * **`navigation_sim.launch.py`**: Launches the Gazebo simulation and Nav2 stack with AMCL and a static map for autonomous navigation testing, without the orchestrator.
+  
+  <img width="480" height="270" alt="Navigation Demo" src="https://github.com/user-attachments/assets/45d7d024-ea23-4b08-ba3d-f3d73878c7ff" />
+  
   ```bash
   ros2 launch mir_navigation navigation_sim.launch.py
   ```
